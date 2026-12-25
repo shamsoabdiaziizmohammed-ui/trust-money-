@@ -1,1 +1,83 @@
 
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRUST MONEY</title>
+<meta name="theme-color" content="#101827">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#152238;--muted:#68758a;--blue:#245bdb;--navy:#101827;--line:#e5eaf2;--green:#13865b;--red:#c33d4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:18px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:850;letter-spacing:.08em;font-size:20px}.brand small{display:block;font-size:10px;letter-spacing:.18em;color:#aab8d0}
+main{max-width:1120px;margin:26px auto;padding:0 16px}.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #1a2b4510}
+.auth{max-width:470px;margin:35px auto}.tabs,.actions,.nav{display:flex;gap:8px;flex-wrap:wrap}.tabs button,.nav button{background:#edf2fb;color:#263b60}.tabs button.active,.nav button.active{background:var(--blue);color:white}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.secondary{background:#eaf0fa;color:#263b60}button.danger{background:#b93242}button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d8e0ec;border-radius:10px;background:white;font:inherit;margin:6px 0 14px}label{font-weight:650;font-size:13px}
+h1,h2,h3{margin:0 0 12px}p{color:var(--muted);line-height:1.55}.muted{color:var(--muted)}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0}.stat{font-size:27px;font-weight:800;margin-top:7px}.section{margin:20px 0}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted)}.tablewrap{overflow:auto}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#edf2fb;font-size:12px}.pill.approved,.pill.ready,.pill.paid{background:#e4f6ed;color:var(--green)}.pill.rejected{background:#fdebed;color:var(--red)}
+.notice{background:#fff8e7;border:1px solid #f1dfad;padding:12px;border-radius:10px;color:#70541a;font-size:13px}.ok{color:var(--green)}.error{color:var(--red)}footer{text-align:center;color:var(--muted);padding:28px;font-size:12px}
+.plan-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}.plan-card h3{margin-bottom:6px}.plan-price{font-size:25px;font-weight:800}.plan-card button{width:100%;margin-top:8px}.small{font-size:12px}.proof{max-width:240px;max-height:180px;display:block;border-radius:8px}
+@media(max-width:600px){header{padding:15px}.panel,.card{padding:15px}main{margin:16px auto}}
+</style>
+</head>
+<body>
+<header><div class="brand">TRUST MONEY<small>YOUR ACCOUNT · YOUR CONTROL</small></div><div id="headerUser" class="muted"></div></header>
+<main>
+<div id="configNotice" class="notice">Account access uses email and password. Your phone number is saved in your profile. SMS verification is not used.</div>
+<section id="authView" class="panel auth">
+<h1>Welcome to TRUST MONEY</h1><p>Create an account or sign in to manage your wallet.</p>
+<div class="tabs"><button id="loginTab" class="active" type="button">Login</button><button id="signupTab" class="secondary" type="button">Register</button></div>
+<form id="authForm">
+<div id="nameWrap" class="hidden"><label>Full name</label><input id="fullName" autocomplete="name"></div>
+<label>Email address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+<label>Phone number</label><input id="phone" type="tel" placeholder="+252..." autocomplete="tel" required>
+<label>Password</label><input id="password" type="password" minlength="8" required autocomplete="current-password">
+<div id="confirmWrap" class="hidden"><label>Confirm password</label><input id="confirmPassword" type="password" minlength="8"></div>
+<button id="authSubmit" type="submit">Login</button>
+</form><p id="authMessage" role="status"></p>
+</section>
+<section id="appView" class="hidden">
+<div class="row"><div><h1 id="welcome">Dashboard</h1><p>Manage your deposits, withdrawals, plans and account activity.</p></div><button id="logoutBtn" class="secondary">Log out</button></div>
+<div class="nav section">
+<button data-page="dashboard" class="active">Dashboard</button><button data-page="plans">Plans</button><button data-page="deposit">Deposit</button><button data-page="withdraw">Withdraw</button><button data-page="history">Transactions</button><button data-page="admin" id="adminNav" class="hidden">Admin</button>
+</div>
+<div id="page-dashboard" class="page">
+<div class="grid"><div class="card"><div class="muted">Available balance</div><div id="balance" class="stat">$0.00</div></div><div class="card"><div class="muted">Reserved for withdrawals</div><div id="reserved" class="stat">$0.00</div></div><div class="card"><div class="muted">Account status</div><div class="stat" style="font-size:20px">Active</div></div></div>
+<div class="notice">Deposits and withdrawals are reviewed by an administrator. Plan credits are conditional on real funds being available in the plan reserve. No fixed or guaranteed returns are offered.</div>
+<div class="section"><h2>My plans</h2><div id="dashboardPlans" class="grid"></div></div>
+</div>
+<div id="page-plans" class="page hidden">
+<div class="panel"><h2>Available plans</h2><p>Review the entry amount, extra amount and waiting period before submitting a request. An extra credit is not guaranteed and can only be processed when the reserve has sufficient funds.</p><div id="planCards" class="grid"></div></div>
+<div class="panel section"><h2>My plan activity</h2><div id="myPlans" class="grid"></div></div>
+<div class="panel section"><h2>Request a plan</h2><form id="planForm">
+<label>Select plan</label><select id="planSelect" required></select>
+<label>Payment method</label><select id="planMethod" required></select><div id="planInstructions" class="notice">Select a payment method.</div>
+<label>Phone number used to pay</label><input id="planPhone" required maxlength="80" placeholder="+252...">
+<label>Payment reference (optional)</label><input id="planReference" maxlength="120" placeholder="Transaction ID">
+<label>Payment screenshot</label><input id="planProof" type="file" accept="image/*" required>
+<p class="small">Upload a clear screenshot of the offline payment. Do not upload passwords, PINs or other sensitive information.</p>
+<button id="planSubmit" type="submit">Submit plan payment request</button><p id="planMessage" role="status"></p>
+</form></div>
+<div class="panel section"><h2>Plan video</h2><p id="videoHelp">Open one plan below to record its one-time video view, when the administrator has configured the video.</p><div id="videoArea" class="notice">No video is configured yet.</div></div>
+</div>
+<div id="page-deposit" class="page hidden"><div class="panel"><h2>Make a deposit</h2><p>Choose a payment method and send the payment using the instructions shown by the administrator.</p><label>Payment method</label><select id="depositMethod"></select><div id="depositInstructions" class="notice">Select a payment method to view instructions.</div><label>Amount (USD)</label><input id="depositAmount" type="number" min="1" step=".01" required><label>Payment reference / sender number</label><input id="depositReference" maxlength="120" placeholder="Enter transaction ID or sender number"><label>Notes (optional)</label><textarea id="depositNote" rows="2"></textarea><button id="depositSubmit">Submit deposit request</button><p id="depositMessage"></p></div></div>
+<div id="page-withdraw" class="page hidden"><div class="panel"><h2>Request a withdrawal</h2><p>Enter the amount and the mobile money account where you want to receive funds.</p><label>Amount (USD)</label><input id="withdrawAmount" type="number" min="1" step=".01"><label>Payment method</label><select id="withdrawMethod"><option>EVC Plus</option><option>E-Dahab</option><option>Somnet</option></select><label>Receiving phone / account</label><input id="withdrawAccount" placeholder="+252..." maxlength="80"><label>Account holder name</label><input id="withdrawName" maxlength="100"><button id="withdrawSubmit">Submit withdrawal request</button><p id="withdrawMessage"></p></div></div>
+<div id="page-history" class="page hidden"><div class="panel"><h2>Transaction history</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Reference</th></tr></thead><tbody id="historyRows"></tbody></table></div></div></div>
+<div id="page-admin" class="page hidden"><div class="panel"><h2>Admin dashboard</h2><p>Review requests and manage users. Plan approvals require sufficient reserve funds.</p>
+<div class="section"><h3>Plan reserve</h3><div class="grid"><div class="card"><div class="muted">Available reserve</div><div id="reserveAvailable" class="stat">$0.00</div></div><div class="card"><div class="muted">Reserved for plans</div><div id="reserveHeld" class="stat">$0.00</div></div></div><label>Add real reserve funds (USD)</label><input id="reserveAmount" type="number" min=".01" step=".01" placeholder="Amount actually funded"><button id="addReserve">Add reserve funds</button></div>
+<div class="section"><h3>Pending deposits and plan requests</h3><div class="tablewrap"><table><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Reference / Phone</th><th>Proof</th><th>Action</th></tr></thead><tbody id="adminDeposits"></tbody></table></div></div>
+<div class="section"><h3>Plan payouts</h3><div class="tablewrap"><table><thead><tr><th>User</th><th>Plan</th><th>Extra</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminPlanPayouts"></tbody></table></div></div>
+<div class="section"><h3>Pending withdrawals</h3><div class="tablewrap"><table><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Destination</th><th>Action</th></tr></thead><tbody id="adminWithdrawals"></tbody></table></div></div>
+<div class="section"><h3>Users</h3><div class="tablewrap"><table><thead><tr><th>Email / Phone</th><th>Name</th><th>Balance</th><th>Account</th><th>Action</th></tr></thead><tbody id="adminUsers"></tbody></table></div></div>
+<div class="section"><h3>Balance controls</h3><label>User UUID</label><input id="balanceUserId" placeholder="Paste user UUID"><label>Adjustment amount (USD; negative deducts)</label><input id="balanceAdjustment" type="number" step=".01" placeholder="-5.00 or 5.00"><label>Reason</label><input id="balanceReason" placeholder="Reason for adjustment"><button id="adjustBalance">Apply adjustment</button> <button id="resetBalance" class="danger">Reset balance to $0</button></div>
+<div class="section"><h3>Admin permissions</h3><label>User UUID</label><input id="adminUserId" placeholder="Paste user UUID"><button id="grantAdmin">Grant admin access</button> <button id="removeAdmin" class="danger">Remove admin access</button></div>
+<div class="section"><h3>Payment methods</h3><label>Method name</label><input id="newMethod" placeholder="EVC Plus"><label>Payment instructions</label><textarea id="newInstructions" rows="2" placeholder="Account name and number"></textarea><button id="addMethod">Add / update method</button></div>
+<p id="adminMessage" role="status"></p></div></div>
+</section>
+</main><footer>TRUST MONEY · Secure account and payment request management</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+</body>
+</html>
